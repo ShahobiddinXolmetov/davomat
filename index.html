@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Registon davomat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+:root{--or:#F85A0A;--or-soft:#FFEDE3;--bg:#F5F6F8;--card:#fff;--line:#E6E8EC;--tx:#1B1F27;--mut:#6B7280;--ok:#12A15B;--err:#DC2626}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx);font-size:15px;line-height:1.5}
+button,input{font:inherit}
+.hide{display:none!important}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.top{background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:12px 20px;position:sticky;top:0;z-index:5}
+.logo{width:40px;height:40px;border-radius:50%;background:var(--or);color:#fff;font-weight:700;display:grid;place-items:center}
+.top .name{font-weight:600}.top .role{color:var(--mut);font-size:13px}
+.sp{flex:1}
+.wrap{max-width:960px;margin:0 auto;padding:20px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 18px;cursor:pointer;font-weight:500;color:var(--tx)}
+.btn:hover{border-color:var(--or)}
+.btn.pri{background:var(--or);border-color:var(--or);color:#fff}
+.btn.pri:hover{background:#E04F05}
+.btn:disabled{opacity:.5;cursor:default}
+input{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 14px;background:#fff;color:var(--tx)}
+input:focus,.btn:focus-visible{outline:2px solid var(--or);outline-offset:1px}
+label{display:block;font-size:13px;color:var(--mut);margin:12px 0 6px}
+.login{max-width:380px;margin:12vh auto 0;padding:0 20px}
+.login .logo{margin:0 auto 16px;width:52px;height:52px;font-size:22px}
+.login h1{font-size:22px;text-align:center;margin:0 0 4px}
+.login p{text-align:center;color:var(--mut);margin:0 0 8px}
+.msg{margin-top:12px;font-size:14px;min-height:20px}.msg.err{color:var(--err)}.msg.ok{color:var(--ok)}
+.clock{text-align:center}
+.clock .t{font-size:44px;font-weight:700;color:var(--or);font-variant-numeric:tabular-nums}
+.clock .d{color:var(--mut)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.acts .btn{padding:20px;font-size:18px;font-weight:600;border-radius:16px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.stat .ic{width:36px;height:36px;border-radius:10px;background:var(--or-soft);color:var(--or);display:grid;place-items:center;font-weight:700}
+.stat .v{font-size:28px;font-weight:700;margin-top:8px}.stat .l{color:var(--mut);font-size:13px}
+h2{font-size:17px;margin:0 0 12px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:420px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--mut);font-weight:500;font-size:13px}
+.tabs{display:flex;gap:8px;margin:0 0 16px;flex-wrap:wrap}
+.tabs .btn.on{background:var(--or);border-color:var(--or);color:#fff}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.row>*{flex:1;min-width:150px}
+.bar{display:flex;gap:12px;align-items:center;margin-bottom:12px;flex-wrap:wrap}.bar input{width:auto}
+.tag{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;background:var(--or-soft);color:var(--or)}
+.card+.card,.stats+.card,.acts+.card{margin-top:16px}
+@media(max-width:520px){.wrap{padding:14px}.clock .t{font-size:38px}}
+</style>
+</head>
+<body>
+
+<!-- Kirish -->
+<div id="vLogin" class="login hide">
+  <div class="logo">R</div>
+  <h1>Registon davomat</h1>
+  <p>Login va parolingiz bilan kiring</p>
+  <div class="card">
+    <label for="lg">Login</label><input id="lg" autocomplete="username" autocapitalize="none">
+    <label for="pw">Parol</label><input id="pw" type="password" autocomplete="current-password">
+    <button class="btn pri" id="bLogin" style="width:100%;margin-top:16px">Kirish</button>
+    <div id="mLogin" class="msg err"></div>
+  </div>
+</div>
+
+<!-- Ilova -->
+<div id="vApp" class="hide">
+  <div class="top">
+    <div class="logo">R</div>
+    <div><div class="name" id="uName"></div><div class="role" id="uRole"></div></div>
+    <div class="sp"></div>
+    <button class="btn" id="bOut">Chiqish</button>
+  </div>
+  <div class="wrap">
+
+    <!-- Hodim -->
+    <div id="vEmp" class="hide">
+      <div class="card clock"><div class="t" id="clk"></div><div class="d" id="dt"></div>
+        <div class="acts">
+          <button class="btn pri" id="bIn">Keldim</button>
+          <button class="btn" id="bEnd">Ketdim</button>
+        </div>
+        <div id="mAct" class="msg"></div>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="ic">#</div><div class="v" id="sDays">0</div><div class="l">Shu oy ishlagan kunlar</div></div>
+        <div class="stat"><div class="ic">h</div><div class="v" id="sHours">0</div><div class="l">Shu oy jami soat</div></div>
+      </div>
+      <div class="card"><h2>Bugungi yozuvlar</h2><div class="tw"><table id="tToday"></table></div></div>
+      <div class="card"><h2>Oylik tarix</h2>
+        <div class="bar"><input type="month" id="eMonth"></div>
+        <div class="tw"><table id="tHist"></table></div>
+      </div>
+    </div>
+
+    <!-- Admin -->
+    <div id="vAdm" class="hide">
+      <div class="tabs">
+        <button class="btn on" data-t="today">Kunlik davomat</button>
+        <button class="btn" data-t="staff">Hodimlar</button>
+        <button class="btn" data-t="rep">Oylik hisobot</button>
+      </div>
+      <div id="pToday" class="card"><h2>Kunlik davomat</h2>
+        <div class="bar"><input type="date" id="aDate"></div>
+        <div class="tw"><table id="tDay"></table></div>
+      </div>
+      <div id="pStaff" class="card hide"><h2>Hodimlar</h2>
+        <div class="row">
+          <div><label for="nName">Ism-familiya</label><input id="nName"></div>
+          <div><label for="nLogin">Login</label><input id="nLogin" autocapitalize="none"></div>
+          <div><label for="nPass">Parol (kamida 6 belgi)</label><input id="nPass" type="text"></div>
+          <div><button class="btn pri" id="bAdd" style="width:100%">Hisob yaratish</button></div>
+        </div>
+        <div id="mAdd" class="msg"></div>
+        <div class="tw"><table id="tStaff"></table></div>
+      </div>
+      <div id="pRep" class="card hide"><h2>Oylik hisobot</h2>
+        <div class="bar"><input type="month" id="rMonth"><button class="btn" id="bCsv">Excel'ga yuklash</button></div>
+        <div class="tw"><table id="tRep"></table></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ====== SOZLAMA: Supabase > Project Settings > API dan oling ======
+const SUPABASE_URL = "https://uhpuvqxfsesmeryzfsmc.supabase.co";
+const SUPABASE_KEY = "sb_publishable_hElc-4ELr5MvEFWC02kang_P6dQTkSx";
+// ==================================================================
+
+const TZ = "Asia/Tashkent", DOMAIN = "@registon.local";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = s => document.querySelector(s);
+let me = null, repRows = [];
+
+const dayOf = t => new Date(t).toLocaleDateString("sv-SE", {timeZone: TZ});
+const hm = t => new Date(t).toLocaleTimeString("en-GB", {timeZone: TZ, hour: "2-digit", minute: "2-digit"});
+const today = () => dayOf(Date.now());
+const fmtH = ms => { const m = Math.round(ms / 60000); return Math.floor(m / 60) + " soat " + (m % 60) + " daq"; };
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function range(ym) {
+  const [y, m] = ym.split("-").map(Number);
+  const ny = m === 12 ? y + 1 : y, nm = m === 12 ? 1 : m + 1;
+  const p = n => String(n).padStart(2, "0");
+  return [`${y}-${p(m)}-01T00:00:00+05:00`, `${ny}-${p(nm)}-01T00:00:00+05:00`];
+}
+async function load(from, to) {
+  const { data, error } = await sb.from("attendance").select("*").gte("at", from).lt("at", to).order("at");
+  if (error) throw error;
+  return data;
+}
+// kun bo'yicha: birinchi keldi, oxirgi ketdi, ishlagan vaqt (keldi-ketdi juftliklari)
+function summarize(recs) {
+  const byDay = {};
+  recs.forEach(r => (byDay[dayOf(r.at)] ||= []).push(r));
+  return Object.entries(byDay).map(([day, list]) => {
+    let ms = 0, open = null;
+    list.forEach(r => {
+      if (r.kind === "in") open = open ?? new Date(r.at);
+      else if (open) { ms += new Date(r.at) - open; open = null; }
+    });
+    const ins = list.filter(r => r.kind === "in"), outs = list.filter(r => r.kind === "out");
+    return { day, first: ins[0]?.at, last: outs.at(-1)?.at, ms, open: !!open };
+  }).sort((a, b) => a.day.localeCompare(b.day));
+}
+const fill = (el, head, rows, empty) => {
+  el.innerHTML = "<tr>" + head.map(h => `<th>${h}</th>`).join("") + "</tr>" +
+    (rows.length ? rows.map(r => "<tr>" + r.map(c => `<td>${c}</td>`).join("") + "</tr>").join("")
+      : `<tr><td colspan="${head.length}" style="color:var(--mut)">${empty}</td></tr>`);
+};
+
+// ---------- Kirish / chiqish ----------
+$("#bLogin").onclick = async () => {
+  const login = $("#lg").value.trim().toLowerCase(), password = $("#pw").value;
+  $("#mLogin").textContent = "";
+  if (!login || !password) { $("#mLogin").textContent = "Login va parolni kiriting"; return; }
+  const { error } = await sb.auth.signInWithPassword({ email: login + DOMAIN, password });
+  if (error) { $("#mLogin").textContent = "Login yoki parol noto'g'ri"; return; }
+  start();
+};
+$("#pw").onkeydown = e => { if (e.key === "Enter") $("#bLogin").click(); };
+$("#bOut").onclick = async () => { await sb.auth.signOut(); location.reload(); };
+
+async function start() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { $("#vLogin").classList.remove("hide"); $("#vApp").classList.add("hide"); return; }
+  const { data, error } = await sb.from("profiles").select("*").eq("id", session.user.id).single();
+  if (error || !data) { await sb.auth.signOut(); $("#vLogin").classList.remove("hide"); $("#mLogin").textContent = "Hisob topilmadi. Adminga murojaat qiling"; return; }
+  me = data;
+  $("#vLogin").classList.add("hide"); $("#vApp").classList.remove("hide");
+  $("#uName").textContent = me.full_name;
+  $("#uRole").textContent = me.role === "admin" ? "Admin" : "Hodim";
+  if (me.role === "admin") { $("#vAdm").classList.remove("hide"); initAdmin(); }
+  else { $("#vEmp").classList.remove("hide"); initEmp(); }
+}
+
+// ---------- Hodim ----------
+function initEmp() {
+  const tick = () => {
+    const n = new Date();
+    $("#clk").textContent = n.toLocaleTimeString("en-GB", { timeZone: TZ });
+    $("#dt").textContent = n.toLocaleDateString("uz", { timeZone: TZ, weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  };
+  tick(); setInterval(tick, 1000);
+  $("#eMonth").value = today().slice(0, 7);
+  $("#eMonth").onchange = refreshEmp;
+  $("#bIn").onclick = () => act("in");
+  $("#bEnd").onclick = () => act("out");
+  refreshEmp();
+}
+async function refreshEmp() {
+  try {
+    const [f, t] = range($("#eMonth").value);
+    const recs = await load(f, t), days = summarize(recs);
+    $("#sDays").textContent = days.filter(d => d.first).length;
+    $("#sHours").textContent = fmtH(days.reduce((s, d) => s + d.ms, 0));
+    fill($("#tHist"), ["Sana", "Keldi", "Ketdi", "Ishlagan"],
+      days.slice().reverse().map(d => [d.day, d.first ? hm(d.first) : "—", d.last ? hm(d.last) : (d.open ? "ish joyida" : "—"), fmtH(d.ms)]),
+      "Bu oyda yozuv yo'q");
+    fill($("#tToday"), ["Amal", "Vaqt"],
+      recs.filter(r => dayOf(r.at) === today()).map(r => [r.kind === "in" ? "Keldi" : "Ketdi", hm(r.at)]),
+      "Bugun hali yozuv yo'q");
+  } catch (e) { $("#mAct").className = "msg err"; $("#mAct").textContent = "Ma'lumot yuklanmadi: " + e.message; }
+}
+function act(kind) {
+  const m = $("#mAct"); m.className = "msg"; m.textContent = "Joylashuv aniqlanmoqda...";
+  if (!navigator.geolocation) { m.className = "msg err"; m.textContent = "Brauzer joylashuvni qo'llamaydi"; return; }
+  $("#bIn").disabled = $("#bEnd").disabled = true;
+  navigator.geolocation.getCurrentPosition(async pos => {
+    const { error } = await sb.rpc("mark", { p_kind: kind, p_lat: pos.coords.latitude, p_lng: pos.coords.longitude });
+    $("#bIn").disabled = $("#bEnd").disabled = false;
+    if (error) { m.className = "msg err"; m.textContent = error.message; return; }
+    m.className = "msg ok"; m.textContent = kind === "in" ? "Keldingiz, yozuv saqlandi" : "Ketdingiz, yozuv saqlandi";
+    refreshEmp();
+  }, err => {
+    $("#bIn").disabled = $("#bEnd").disabled = false;
+    m.className = "msg err";
+    m.textContent = err.code === 1 ? "Joylashuvga ruxsat bering: brauzer sozlamalarida saytga ruxsat yoqing" : "Joylashuv aniqlanmadi, qayta urinib ko'ring";
+  }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+}
+
+// ---------- Admin ----------
+function initAdmin() {
+  document.querySelectorAll(".tabs .btn").forEach(b => b.onclick = () => {
+    document.querySelectorAll(".tabs .btn").forEach(x => x.classList.toggle("on", x === b));
+    $("#pToday").classList.toggle("hide", b.dataset.t !== "today");
+    $("#pStaff").classList.toggle("hide", b.dataset.t !== "staff");
+    $("#pRep").classList.toggle("hide", b.dataset.t !== "rep");
+    ({ today: loadDay, staff: loadStaff, rep: loadRep })[b.dataset.t]();
+  });
+  $("#aDate").value = today(); $("#aDate").onchange = loadDay;
+  $("#rMonth").value = today().slice(0, 7); $("#rMonth").onchange = loadRep;
+  $("#bAdd").onclick = addStaff; $("#bCsv").onclick = csv;
+  loadDay();
+}
+async function staff() {
+  const { data, error } = await sb.from("profiles").select("*").eq("role", "employee").order("full_name");
+  if (error) throw error; return data;
+}
+async function loadDay() {
+  try {
+    const d = $("#aDate").value, next = new Date(new Date(d + "T00:00:00+05:00").getTime() + 864e5).toISOString();
+    const [people, recs] = await Promise.all([staff(), load(d + "T00:00:00+05:00", next)]);
+    fill($("#tDay"), ["Hodim", "Keldi", "Ketdi", "Ishlagan"], people.map(p => {
+      const s = summarize(recs.filter(r => r.user_id === p.id))[0];
+      return [esc(p.full_name), s?.first ? hm(s.first) : '<span style="color:var(--err)">kelmagan</span>',
+        s?.last ? hm(s.last) : (s?.open ? '<span class="tag">ish joyida</span>' : "—"), s ? fmtH(s.ms) : "—"];
+    }), "Hodimlar hali qo'shilmagan");
+  } catch (e) { alert(e.message); }
+}
+async function loadStaff() {
+  try {
+    const people = await staff();
+    fill($("#tStaff"), ["Ism-familiya", "Login"], people.map(p => [esc(p.full_name), esc(p.login)]), "Hodimlar hali qo'shilmagan");
+  } catch (e) { alert(e.message); }
+}
+async function addStaff() {
+  const m = $("#mAdd"), name = $("#nName").value.trim(), login = $("#nLogin").value.trim().toLowerCase(), pass = $("#nPass").value;
+  m.className = "msg"; m.textContent = "";
+  if (!name || !/^[a-z0-9._-]{3,}$/.test(login) || pass.length < 6) {
+    m.className = "msg err"; m.textContent = "Ism, login (lotin harf/raqam, kamida 3 belgi) va parol (kamida 6 belgi) kerak"; return;
+  }
+  // alohida mijoz: admin sessiyasi almashib ketmasligi uchun
+  const tmp = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
+  const { data, error } = await tmp.auth.signUp({ email: login + DOMAIN, password: pass });
+  if (error || !data.user) { m.className = "msg err"; m.textContent = "Hisob yaratilmadi: " + (error?.message || "noma'lum xato"); return; }
+  const { error: e2 } = await sb.from("profiles").insert({ id: data.user.id, full_name: name, login, role: "employee" });
+  if (e2) { m.className = "msg err"; m.textContent = "Profil saqlanmadi: " + e2.message; return; }
+  m.className = "msg ok"; m.textContent = `Yaratildi. Login: ${login}, parol: ${pass}`;
+  $("#nName").value = $("#nLogin").value = $("#nPass").value = "";
+  loadStaff();
+}
+async function loadRep() {
+  try {
+    const [f, t] = range($("#rMonth").value);
+    const [people, recs] = await Promise.all([staff(), load(f, t)]);
+    repRows = people.map(p => {
+      const days = summarize(recs.filter(r => r.user_id === p.id));
+      return [p.full_name, days.filter(d => d.first).length, fmtH(days.reduce((s, d) => s + d.ms, 0))];
+    });
+    fill($("#tRep"), ["Hodim", "Ishlagan kunlar", "Jami vaqt"], repRows.map(r => [esc(r[0]), r[1], r[2]]), "Ma'lumot yo'q");
+  } catch (e) { alert(e.message); }
+}
+function csv() {
+  const q = v => '"' + String(v).replace(/"/g, '""') + '"';
+  const body = [["Hodim", "Ishlagan kunlar", "Jami vaqt"], ...repRows].map(r => r.map(q).join(",")).join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["\ufeff" + body], { type: "text/csv;charset=utf-8" }));
+  a.download = "davomat-" + $("#rMonth").value + ".csv"; a.click();
+}
+
+start();
+</script>
+</body>
+</html>
